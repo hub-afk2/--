@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAMIR | Fullstack Vision</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ========================================
+        1. GLOBAL VARIABLES & RESET
+        ========================================
+        */
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-purple: #bc13fe;
+            --neon-green: #0aff0a;
+            --dark-bg: #030303;
+            --card-bg: rgba(20, 20, 20, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-main: #ffffff;
+            --text-sec: #888888;
+            --font-head: 'Orbitron', sans-serif;
+            --font-body: 'Rajdhani', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+            /* Скрываем стандартный курсор */
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(var(--neon-blue), var(--neon-purple));
+            border-radius: 4px;
+        }
+
+        /* ========================================
+        2. CUSTOM CURSOR
+        ========================================
+        */
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--neon-blue);
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--neon-blue);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        /* Эффект при наведении */
+        body:hover .cursor-outline {
+            opacity: 1;
+        }
+
+        /* Класс для ховера на ссылках */
+        .cursor-hover {
+            background-color: rgba(0, 243, 255, 0.1);
+            width: 60px;
+            height: 60px;
+            border-color: var(--neon-purple);
+        }
+
+        /* ========================================
+        3. PRELOADER
+        ========================================
+        */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 1s ease-out;
+        }
+
+        .loader-text {
+            font-family: var(--font-head);
+            font-size: 2rem;
+            color: var(--neon-blue);
+            margin-bottom: 20px;
+            letter-spacing: 5px;
+            animation: glitch 1s infinite;
+        }
+
+        .loader-bar {
+            width: 300px;
+            height: 4px;
+            background: #222;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loader-progress {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 0%;
+            background: var(--neon-green);
+            box-shadow: 0 0 10px var(--neon-green);
+            animation: load 2s forwards;
+        }
+
+        @keyframes load {
+            100% {
+                width: 100%;
+            }
+        }
+
+        /* ========================================
+        4. COMMON COMPONENTS
+        ========================================
+        */
+        h1,
+        h2,
+        h3 {
+            font-family: var(--font-head);
+            text-transform: uppercase;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 80px;
+            position: relative;
+        }
+
+        .section-title h2 {
+            font-size: 3rem;
+            background: linear-gradient(to right, #fff, var(--text-sec));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-title span {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 5rem;
+            color: rgba(255, 255, 255, 0.03);
+            font-weight: 900;
+            white-space: nowrap;
+            z-index: -1;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 35px;
+            background: transparent;
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            font-family: var(--font-head);
+            font-weight: bold;
+            text-decoration: none;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100%;
+            background: var(--neon-blue);
+            z-index: -1;
+            transition: 0.3s;
+        }
+
+        .btn:hover::before {
+            width: 100%;
+        }
+
+        .btn:hover {
+            color: #000;
+            box-shadow: 0 0 20px var(--neon-blue);
+        }
+
+        /* ========================================
+        5. LAYOUT & SECTIONS
+        ========================================
+        */
+
+        /* --- Header --- */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 2px;
+        }
+
+        .logo span {
+            color: var(--neon-blue);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-sec);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1.1rem;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        /* --- Hero Section (Block 1) --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 0 20px;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 2;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border: 1px solid var(--neon-green);
+            color: var(--neon-green);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            box-shadow: 0 0 10px rgba(10, 255, 10, 0.2);
+        }
+
+        .hero h1 {
+            font-size: 5rem;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+
+        .glitch-text {
+            color: var(--neon-purple);
+            position: relative;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            color: var(--text-sec);
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* --- Stats (Block 2) --- */
+        .stats-section {
+            padding: 50px 10%;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: -50px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            padding: 30px;
+            min-width: 200px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            transform-style: preserve-3d;
+            /* Для 3D тилта */
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            color: var(--neon-blue);
+            font-weight: 700;
+            font-family: var(--font-head);
+        }
+
+        .stat-label {
+            color: var(--text-sec);
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* --- About & Journey (Block 3) --- */
+        .about-section {
+            padding: 100px 10%;
+            display: flex;
+            gap: 50px;
+            align-items: center;
+        }
+
+        .about-text {
+            flex: 1;
+        }
+
+        .about-text p {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+
+        /* Timeline */
+        .timeline {
+            flex: 1;
+            border-left: 2px solid var(--glass-border);
+            padding-left: 30px;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -36px;
+            top: 5px;
+            width: 10px;
+            height: 10px;
+            background: var(--neon-purple);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        .timeline-date {
+            color: var(--neon-blue);
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .timeline-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .timeline-desc {
+            font-size: 1rem;
+            color: var(--text-sec);
+        }
+
+        /* --- Services (Block 4) --- */
+        .services-section {
+            padding: 100px 10%;
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .service-card {
+            background: var(--card-bg);
+            padding: 40px 30px;
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--neon-blue);
+        }
+
+        .service-icon {
+            font-size: 3rem;
+            color: var(--neon-blue);
+            margin-bottom: 20px;
+        }
+
+        .service-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .service-card p {
+            color: var(--text-sec);
+        }
+
+        /* --- Skills Grid (Block 5) --- */
+        .skills-section {
+            padding: 100px 10%;
+        }
+
+        .tech-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .tech-item {
+            padding: 15px 30px;
+            background: #111;
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            font-size: 1.2rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+        }
+
+        .tech-item:hover {
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 15px rgba(188, 19, 254, 0.4);
+            transform: scale(1.05);
+        }
+
+        /* --- Portfolio (Block 6) --- */
+        .portfolio-section {
+            padding: 100px 10%;
+        }
+
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+        }
+
+        .project-card {
+            height: 400px;
+            perspective: 1000px;
+            /* 3D effect container */
+        }
+
+        .project-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #0f0f0f;
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: transform 0.1s;
+            /* JS controls smooth */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .project-icon {
+            font-size: 4rem;
+            color: var(--text-sec);
+            margin-bottom: 20px;
+            transition: 0.5s;
+        }
+
+        .project-info {
+            text-align: center;
+            z-index: 2;
+            padding: 20px;
+        }
+
+        .project-tags {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .tag {
+            font-size: 0.8rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        /* Hover Effect for Project */
+        .project-inner:hover .project-icon {
+            color: var(--neon-blue);
+            transform: scale(1.2);
+            text-shadow: 0 0 20px var(--neon-blue);
+        }
+
+        /* --- Setup/Gear (Block 7) --- */
+        .setup-section {
+            padding: 100px 10%;
+            background: #080808;
+        }
+
+        .setup-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .setup-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px;
+            border-bottom: 1px solid #222;
+        }
+
+        .setup-name {
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .setup-val {
+            color: var(--text-sec);
+        }
+
+        /* --- Quote (Block 8) --- */
+        .quote-section {
+            padding: 80px 20%;
+            text-align: center;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+        }
+
+        .quote-text {
+            font-family: var(--font-head);
+            font-size: 2rem;
+            font-style: italic;
+            color: #ddd;
+        }
+
+        .quote-author {
+            margin-top: 20px;
+            color: var(--neon-purple);
+        }
+
+        /* --- Contact (Block 9) --- */
+        .contact-section {
+            padding: 100px 10%;
+            text-align: center;
+            position: relative;
+        }
+
+        .contact-box {
+            background: linear-gradient(145deg, rgba(20, 20, 20, 0.9), rgba(10, 10, 10, 0.9));
+            padding: 60px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            display: inline-block;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .social-grid {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .social-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #111;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #fff;
+            border: 1px solid var(--glass-border);
+            transition: 0.3s;
+        }
+
+        .social-btn:hover {
+            background: var(--neon-blue);
+            color: #000;
+            box-shadow: 0 0 30px var(--neon-blue);
+            transform: translateY(-5px);
+        }
+
+        /* --- Footer (Block 10) --- */
+        footer {
+            padding: 40px;
+            text-align: center;
+            border-top: 1px solid #111;
+            color: #555;
+        }
+
+        /* Canvas Background */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 3rem;
+            }
+
+            .stats-section {
+                flex-wrap: wrap;
+            }
+
+            .about-section {
+                flex-direction: column;
+            }
+
+            .setup-list {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            /* Скрыли меню на мобиле для простоты */
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="preloader">
+        <div class="loader-text">SYSTEM INITIALIZING...</div>
+        <div class="loader-bar">
+            <div class="loader-progress"></div>
+        </div>
+    </div>
+
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <header>
+        <div class="logo">SAMIR<span>.DEV</span></div>
+        <ul class="nav-links">
+            <li><a href="#about" class="link-hover">Обо мне</a></li>
+            <li><a href="#services" class="link-hover">Услуги</a></li>
+            <li><a href="#portfolio" class="link-hover">Проекты</a></li>
+            <li><a href="#contact" class="link-hover">Контакты</a></li>
+        </ul>
+        <a href="https://t.me/nulls3nse" target="_blank" class="btn">HIRE ME</a>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <div class="status-badge">🟢 Open to Work</div>
+            <h1>I AM <span class="glitch-text">SAMIR</span></h1>
+            <p>14 y.o. Developer from Andijan. Building the digital future of Uzbekistan, one line of code at a time.
+            </p>
+            <div class="hero-btns">
+                <a href="#portfolio" class="btn">VIEW WORK</a>
+                <a href="#contact" class="btn" style="border-color: #fff; color: #fff; margin-left: 20px;">CONTACT</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats-section">
+        <div class="stat-card tilt-card">
+            <div class="stat-number">30+</div>
+            <div class="stat-label">Days Coding</div>
+        </div>
+        <div class="stat-card tilt-card">
+            <div class="stat-number">5</div>
+            <div class="stat-label">Projects Done</div>
+        </div>
+        <div class="stat-card tilt-card">
+            <div class="stat-number">100%</div>
+            <div class="stat-label">Passion</div>
+        </div>
+    </section>
+
+    <section id="about" class="about-section">
+        <div class="about-text">
+            <div class="section-title" style="text-align: left;">
+                <h2>MY JOURNEY</h2>
+                <span>STORY</span>
+            </div>
+            <p>Я начал свой путь всего месяц назад, но я учусь быстрее, чем компилируется код. Живу в Андижане, и моя
+                цель — стать Full-Stack сеньором к 18 годам.</p>
+            <p>Я не просто пишу код, я создаю удобные интерфейсы и решаю проблемы. Каждый день — новый челлендж.</p>
+        </div>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-date">2026 Feb (Now)</div>
+                <div class="timeline-title">Active Learning</div>
+                <div class="timeline-desc">Углубленное изучение JavaScript и анимаций.</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-date">2026 Jan</div>
+                <div class="timeline-title">Hello World</div>
+                <div class="timeline-desc">Первая строка кода. Изучил HTML & CSS Flexbox.</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-date">Future Goal</div>
+                <div class="timeline-title">React & Node.js</div>
+                <div class="timeline-desc">Планирую освоить современные фреймворки.</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="services" class="services-section">
+        <div class="section-title">
+            <h2>WHAT I DO</h2>
+            <span>OFFER</span>
+        </div>
+        <div class="services-grid">
+            <div class="service-card tilt-card">
+                <i class="fas fa-laptop-code service-icon"></i>
+                <h3>Web Development</h3>
+                <p>Создание современных сайтов с нуля. HTML, CSS, чистый JS.</p>
+            </div>
+            <div class="service-card tilt-card">
+                <i class="fas fa-mobile-alt service-icon"></i>
+                <h3>Responsive Design</h3>
+                <p>Ваш сайт будет идеально выглядеть на телефоне, планшете и ПК.</p>
+            </div>
+            <div class="service-card tilt-card">
+                <i class="fas fa-magic service-icon"></i>
+                <h3>UI Animation</h3>
+                <p>Добавляю "вау" эффекты, плавность и интерактивность.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="skills-section">
+        <div class="section-title">
+            <h2>TECH STACK</h2>
+            <span>SKILLS</span>
+        </div>
+        <div class="tech-grid">
+            <div class="tech-item"><i class="fab fa-html5" style="color: orange;"></i> HTML5</div>
+            <div class="tech-item"><i class="fab fa-css3-alt" style="color: blue;"></i> CSS3</div>
+            <div class="tech-item"><i class="fab fa-js" style="color: yellow;"></i> JavaScript</div>
+            <div class="tech-item"><i class="fab fa-git-alt" style="color: red;"></i> Git</div>
+            <div class="tech-item"><i class="fas fa-terminal" style="color: #fff;"></i> VS Code</div>
+            <div class="tech-item"><i class="fab fa-figma" style="color: purple;"></i> Figma Basics</div>
+        </div>
+    </section>
+
+    <section id="portfolio" class="portfolio-section">
+        <div class="section-title">
+            <h2>MY PROJECTS</h2>
+            <span>WORK</span>
+        </div>
+        <div class="portfolio-grid">
+            <div class="project-card tilt-card">
+                <div class="project-inner">
+                    <i class="fas fa-calculator project-icon"></i>
+                    <div class="project-info">
+                        <h3>Neon Calculator</h3>
+                        <p>Калькулятор в стиле киберпанк с историей вычислений.</p>
+                        <div class="project-tags">
+                            <span class="tag">JS</span>
+                            <span class="tag">CSS Grid</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="project-card tilt-card">
+                <div class="project-inner">
+                    <i class="fas fa-cloud-sun project-icon"></i>
+                    <div class="project-info">
+                        <h3>Andijan Weather</h3>
+                        <p>Виджет погоды. Работа с API (в разработке).</p>
+                        <div class="project-tags">
+                            <span class="tag">API</span>
+                            <span class="tag">Fetch</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="project-card tilt-card">
+                <div class="project-inner">
+                    <i class="fas fa-gamepad project-icon"></i>
+                    <div class="project-info">
+                        <h3>Clicker Game</h3>
+                        <p>Простая игра-кликер с сохранением рекорда.</p>
+                        <div class="project-tags">
+                            <span class="tag">GameDev</span>
+                            <span class="tag">Logic</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="setup-section">
+        <div class="section-title">
+            <h2>MY SETUP</h2>
+            <span>GEAR</span>
+        </div>
+        <div class="setup-list">
+            <div class="setup-item">
+                <span class="setup-name">Code Editor</span>
+                <span class="setup-val">VS Code (Dark Theme)</span>
+            </div>
+            <div class="setup-item">
+                <span class="setup-name">Browser</span>
+                <span class="setup-val">Chrome / Edge Dev</span>
+            </div>
+            <div class="setup-item">
+                <span class="setup-name">OS</span>
+                <span class="setup-val">Windows 10/11</span>
+            </div>
+            <div class="setup-item">
+                <span class="setup-name">Music</span>
+                <span class="setup-val">Phonk / Lo-Fi</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="quote-section">
+        <p class="quote-text">"Talk is cheap. Show me the code."</p>
+        <p class="quote-author">— Linus Torvalds</p>
+    </section>
+
+    <section id="contact" class="contact-section">
+        <div class="contact-box">
+            <h2>READY TO COLLABORATE?</h2>
+            <p style="color: #aaa; margin-top: 10px;">Есть идея? Напиши мне в Telegram.</p>
+
+            <div class="social-grid">
+                <a href="https://t.me/nulls3nse" target="_blank" class="social-btn">
+                    <i class="fab fa-telegram-plane"></i>
+                </a>
+                <a href="#" class="social-btn">
+                    <i class="fab fa-github"></i>
+                </a>
+                <a href="#" class="social-btn">
+                    <i class="fab fa-instagram"></i>
+                </a>
+                <a href="mailto:samir@example.com" class="social-btn">
+                    <i class="fas fa-envelope"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>Designed & Built by <b>Samir</b> | 2024 Uzbekistan</p>
+    </footer>
+
+    <script>
+        // 1. PRELOADER
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            setTimeout(() => {
+                preloader.style.opacity = '0';
+                setTimeout(() => {
+                    preloader.style.display = 'none';
+                }, 1000);
+            }, 2000); // 2 секунды фейковой загрузки
+        });
+
+        // 2. CUSTOM CURSOR
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            // Dot следует мгновенно
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+
+            // Outline с задержкой (анимация через CSS transition)
+            cursorOutline.style.left = `${posX}px`;
+            cursorOutline.style.top = `${posY}px`;
+        });
+
+        // Эффект увеличения курсора на ссылках
+        const links = document.querySelectorAll('a, .tilt-card');
+        links.forEach(link => {
+            link.addEventListener('mouseenter', () => {
+                cursorOutline.classList.add('cursor-hover');
+            });
+            link.addEventListener('mouseleave', () => {
+                cursorOutline.classList.remove('cursor-hover');
+            });
+        });
+
+        // 3. 3D TILT EFFECT (Вау эффект без библиотек)
+        const cards = document.querySelectorAll('.tilt-card');
+
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                const rotateX = ((y - centerY) / centerY) * -10; // Угол наклона
+                const rotateY = ((x - centerX) / centerX) * 10;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `perspective(1000px) rotateX(0) rotateY(0) scale(1)`;
+            });
+        });
+
+        // 4. CANVAS NETWORK ANIMATION
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = Math.random() * 1 - 0.5;
+                this.speedY = Math.random() * 1 - 0.5;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x > canvas.width || this.x < 0) this.speedX *= -1;
+                if (this.y > canvas.height || this.y < 0) this.speedY *= -1;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(0, 243, 255, 0.5)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function init() {
+            particles = [];
+            for (let i = 0; i < 80; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                // Линии
+                for (let j = i; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < 150) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(0, 243, 255, ${1 - distance / 150})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        init();
+        animate();
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            init();
+        });
+
+    </script>
+</body>
+
+</html>
